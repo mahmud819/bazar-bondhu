@@ -13,6 +13,7 @@ const Orders = () => {
           localStorage.getItem("bazarBondhuOrders") || "[]"
         );
 
+        console.log(savedOrders);
         if (!savedOrders.length) {
           setOrders([]);
           return;
@@ -27,6 +28,7 @@ const Orders = () => {
 
         if (response.data.success) {
           setOrders(response.data.orders);
+          console.log(response.data)
         }
 
       } catch (error) {
@@ -73,6 +75,10 @@ const Orders = () => {
 
             <p>
               Status: {order.status}
+            </p>
+
+            <p>
+              Items: {order?.items}
             </p>
 
             <p className="text-sm text-gray-500">

@@ -19,6 +19,7 @@ import useUser from "../../Hooks/CustomHooks/UseUser/useUser";
 import { GoListOrdered } from "react-icons/go";
 
 const Navbar = () => {
+  
   const navLinkClass = ({ isActive }) =>
     `transition-colors hover:text-green-600 rounded-full ${
       isActive
@@ -27,7 +28,7 @@ const Navbar = () => {
     }`;
 
   const { user, userLogOut } = useAuth();
-  console.log(user?.email);
+  // console.log(user?.email);
   // const {userInfo} = useUser();
   // console.log(userInfo?.role);
 
@@ -35,42 +36,42 @@ const Navbar = () => {
     <>
       <li className="">
         <NavLink className={navLinkClass} to="/">
-          <FaHome className="text-blue-800 font-extrabold text-xl navLinkClass" />
+          <FaHome className="text-blue-800 font-extrabold text-lg navLinkClass" />
           Home
         </NavLink>
       </li>
       <li>
         <NavLink className={navLinkClass} to="/placeOrder">
-          <RiShoppingBag4Fill className="text-blue-800 text-xl " />
+          <RiShoppingBag4Fill className="text-blue-800 text-lg " />
           Place Order
         </NavLink>
       </li>
       <li>
         <NavLink className={navLinkClass} to="/myOrder">
-          <GoListOrdered className="text-blue-800 text-xl " />
+          <GoListOrdered className="text-blue-800 text-lg " />
           My Order
         </NavLink>
       </li>
       <li>
         <NavLink className={navLinkClass} to="/trackOrder">
-          <MdShoppingCart className="text-blue-800 text-xl" />
+          <MdShoppingCart className="text-blue-800 text-lg" />
           Track Order
         </NavLink>
       </li>
       
-      {/* <li><NavLink to='/about'> <Info className="text-blue-800 text-xl"/>About</NavLink></li> */}
+      {/* <li><NavLink to='/about'> <Info className="text-blue-800 text-lg"/>About</NavLink></li> */}
       <li>
         <NavLink className={navLinkClass} to="/contact">
-          <FaPhoneAlt className="text-blue-800 text-xl" />
+          <FaPhoneAlt className="text-blue-800 text-lg" />
           Contact
         </NavLink>
       </li>
-      <li>
+      {user&&<li>
         <NavLink className={navLinkClass} to="/dashBoard">
-          <FaPhoneAlt className="text-blue-800 text-xl" />
+          <FaPhoneAlt className="text-blue-800 text-lg" />
           Dashboard
         </NavLink>
-      </li>
+      </li>}
     </>
   );
   const handleLogout = () => {
@@ -122,14 +123,14 @@ const Navbar = () => {
               {menuItem}
             </ul>
           </div>
-          <div className="btn-ghost text-xl w-[60%] lg:w-[50%]">
+          <div className="btn-ghost text-lg w-[60%] lg:w-[50%]">
             <img className="w-full" src={LogoImage} alt="" />
           </div>
         </div>
         {/* navbar center */}
 
         <div className="navbar-center hidden lg:flex ">
-          <ul className="menu menu-horizontal px-2 text-lg   py-0">
+          <ul className="menu menu-horizontal px-1 text-lg   py-0">
             {menuItem}
           </ul>
         </div>
@@ -145,7 +146,7 @@ const Navbar = () => {
                 onClick={handleLogout}
                 className="btn rounded-full  text-blue-800 text-sm lg:text-lg"
               >
-                <FaUser className="text-sm lg:text-xl" />
+                <FaUser className="text-sm lg:text-lg" />
                 Log Out
               </button>
             </div>
@@ -155,14 +156,14 @@ const Navbar = () => {
                 to="/signIn"
                 className="btn rounded-full  text-blue-800 text-sm lg:text-lg"
               >
-                <FaUser className="text-sm lg:text-xl" />
+                <FaUser className="text-sm lg:text-lg" />
                 Login
               </Link>
               <Link
                 to="/signUp"
                 className="btn lg:btn text-blue-800 rounded-full bg-white text-sm lg:text-lg"
               >
-                <FaUserPlus className="text-sm lg:text-xl" />
+                <FaUserPlus className="text-sm lg:text-lg" />
                 Sign Up
               </Link>
             </>

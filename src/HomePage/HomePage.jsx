@@ -117,7 +117,7 @@ export default function Home() {
               </p>
 
               {/* Order form */}
-              <Link to="/order">
+              <Link to="/trackOrder">
                 <form
                   onSubmit={handleOrder}
                   className="mt-2 flex w-full max-w-3xl flex-col gap-y-2 lg:gap-2 rounded-3xl border-4 border-white bg-white/95 p-0 shadow-xl backdrop-blur-md sm:flex-row sm:items-center sm:rounded-full sm:p-2"

@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import {
   Phone,
@@ -11,6 +10,7 @@ import {
 } from "lucide-react";
 import { FaFacebook, FaInstagramSquare } from "react-icons/fa";
 import useAxiosPublic from "../../Hooks/CustomHooks/UseAxiosPublic/useAxiosPublic";
+import Swal from "sweetalert2";
 
 const contactInfo = [
   {
@@ -79,14 +79,24 @@ export default function Contact() {
     console.log("Contact Information:", formData);
 
     // axios post api
-    axiosPublic.post('/customer-complaint',formData)
-    .then((res)=>{
-      console.log(res);
-      alert('your compliant accepted')
-    })
-    .catch(err=>{
-      console.log(err)
-    })
+    axiosPublic
+      .post("/customer-complaint", formData)
+      .then((res) => {
+        console.log(res.data.status);
+        if (res.data.status =='success') {
+          Swal.fire({
+            position: "top-end",
+            icon: "success",
+            title: "Your opinion is accepted",
+            showConfirmButton: false,
+            timer: 3000,
+          });
+        }
+        // alert("your compliant accepted");
+      })
+      .catch((err) => {
+        console.log(err);
+      });
     // setFeedback(
     //   "ধন্যবাদ! আপনার বার্তাটি প্রস্তুত হয়েছে। Backend সংযুক্ত করলে এটি পাঠানো যাবে।"
     // );
@@ -101,12 +111,9 @@ export default function Contact() {
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 px-4 py-12 sm:px-6 lg:px-8">
-
       <div className="mx-auto max-w-7xl">
-
         {/* Page Heading */}
         <div className="mb-12 text-center">
-
           <div className="mb-4 flex items-center justify-center gap-4">
             <span className="h-0.5 w-12 bg-green-600" />
 
@@ -124,28 +131,23 @@ export default function Contact() {
           <p className="mt-3 text-slate-600">
             আপনার যেকোনো প্রশ্ন বা পরামর্শের জন্য আমরা পাশে আছি।
           </p>
-
         </div>
 
         {/* Main Contact Layout */}
         <div className="grid items-start gap-8 lg:grid-cols-5">
-
           {/* Left Side - Contact Information */}
           <div className="lg:col-span-2">
-
             <h2 className="mb-6 text-2xl font-extrabold text-slate-900">
               আমাদের সাথে যোগাযোগ
             </h2>
 
             <p className="mb-7 leading-7 text-slate-600">
-              BazarBondhu সম্পর্কে কোনো প্রশ্ন, অভিযোগ অথবা পরামর্শ
-              থাকলে আমাদের সঙ্গে যোগাযোগ করুন। আমরা আপনাকে
-              সাহায্য করতে প্রস্তুত।
+              BazarBondhu সম্পর্কে কোনো প্রশ্ন, অভিযোগ অথবা পরামর্শ থাকলে আমাদের
+              সঙ্গে যোগাযোগ করুন। আমরা আপনাকে সাহায্য করতে প্রস্তুত।
             </p>
 
             {/* Contact Cards */}
             <div className="space-y-4">
-
               {contactInfo.map((item) => {
                 const Icon = item.icon;
 
@@ -161,9 +163,7 @@ export default function Contact() {
                     </div>
 
                     <div className="min-w-0">
-                      <h3 className="font-bold text-slate-900">
-                        {item.title}
-                      </h3>
+                      <h3 className="font-bold text-slate-900">{item.title}</h3>
 
                       <p className="mt-1 break-words text-sm font-semibold text-blue-800">
                         {item.value}
@@ -176,19 +176,16 @@ export default function Contact() {
                   </div>
                 );
               })}
-
             </div>
 
             {/* Social Media */}
             <div className="mt-7 rounded-2xl border border-green-100 bg-white p-5 shadow-sm">
-
               <h3 className="mb-4 flex items-center gap-2 font-bold text-slate-900">
                 <MessageCircle size={21} className="text-green-600" />
                 Follow Us
               </h3>
 
               <div className="flex gap-3">
-
                 <a
                   href="https://facebook.com/"
                   target="_blank"
@@ -218,18 +215,13 @@ export default function Contact() {
                 >
                   <MessageCircle size={21} />
                 </a>
-
               </div>
-
             </div>
-
           </div>
 
           {/* Right Side - Contact Form */}
           <div className="rounded-3xl border border-blue-100 bg-white p-5 shadow-md sm:p-8 lg:col-span-3">
-
             <div className="mb-7 flex items-center gap-3">
-
               <div className="rounded-xl bg-green-100 p-3 text-green-700">
                 <Headset size={27} />
               </div>
@@ -243,14 +235,11 @@ export default function Contact() {
                   আপনার বার্তা আমাদের জানান
                 </p>
               </div>
-
             </div>
 
             <form onSubmit={handleSubmit}>
-
               {/* Name and Email */}
               <div className="grid gap-5 sm:grid-cols-2">
-
                 <div>
                   <label
                     htmlFor="name"
@@ -290,12 +279,10 @@ export default function Contact() {
                     className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-100"
                   />
                 </div>
-
               </div>
 
               {/* Subject */}
               <div className="mt-5">
-
                 <label
                   htmlFor="subject"
                   className="mb-2 block text-sm font-bold text-slate-800"
@@ -319,12 +306,10 @@ export default function Contact() {
                   <option value="Suggestion">পরামর্শ</option>
                   <option value="Other">অন্যান্য</option>
                 </select>
-
               </div>
 
               {/* Message */}
               <div className="mt-5">
-
                 <label
                   htmlFor="message"
                   className="mb-2 block text-sm font-bold text-slate-800"
@@ -342,7 +327,6 @@ export default function Contact() {
                   required
                   className="w-full resize-y rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-100"
                 />
-
               </div>
 
               {/* Feedback */}
@@ -363,16 +347,12 @@ export default function Contact() {
                 <Send size={20} />
                 মেসেজ পাঠান
               </button>
-
             </form>
-
           </div>
-
         </div>
 
         {/* Map Section */}
         <section className="mt-12 overflow-hidden rounded-3xl border border-green-100 bg-white p-5 shadow-sm sm:p-7">
-
           <div className="mb-5 text-center">
             <h2 className="text-2xl font-extrabold text-slate-900">
               আমাদের অবস্থান
@@ -385,7 +365,6 @@ export default function Contact() {
 
           {/* Replace this placeholder with your actual Google Maps embed */}
           <div className="flex min-h-[280px] items-center justify-center rounded-2xl bg-gradient-to-br from-blue-50 via-green-50 to-blue-100 p-6 text-center">
-
             <div>
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-white text-green-700 shadow-md">
                 <MapPin size={34} />
@@ -399,18 +378,11 @@ export default function Contact() {
                 Your Local Grocery Delivery Partner
               </p>
 
-              <p className="mt-2 text-sm text-slate-500">
-                Bangladesh
-              </p>
-
+              <p className="mt-2 text-sm text-slate-500">Bangladesh</p>
             </div>
-
           </div>
-
         </section>
-
       </div>
-
     </main>
   );
 }

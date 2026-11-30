@@ -11,7 +11,7 @@ export default function OrderCallToAction() {
           <p className="mt-2 text-green-50">স্মার্ট বাজার, সহজ জীবন।</p>
         </div>
         <Link
-          to="/order"
+          to="/trackOrder"
           className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-6 py-3 font-bold text-green-800 transition hover:bg-green-50"
         >
           <ShoppingCart size={19} aria-hidden="true" />
