@@ -1,72 +1,75 @@
-
 import React, { useState } from "react";
-import {
-  Search,
-  Eye,
-  Truck,
-  Package,
-  ShoppingBag,
-} from "lucide-react";
+import { Search, Eye, Truck, Package, ShoppingBag } from "lucide-react";
+import useAllOrders from "../../../../Hooks/CustomHooks/UseOrder/useAllOrders";
 
 const ManageOrders = () => {
-  const [orders, setOrders] = useState([
-    {
-      id: "BB1001",
-      customer: "Rahim Ahmed",
-      date: "Nov 18, 2026",
-      items: 5,
-      amount: 1250,
-      status: "Pending",
-      deliveryman: "Not Assigned",
-    },
-    {
-      id: "BB1002",
-      customer: "Karim Hossain",
-      date: "Nov 18, 2026",
-      items: 3,
-      amount: 850,
-      status: "Processing",
-      deliveryman: "Abdul Karim",
-    },
-    {
-      id: "BB1003",
-      customer: "Sumi Akter",
-      date: "Nov 19, 2026",
-      items: 7,
-      amount: 1560,
-      status: "On the Way",
-      deliveryman: "Rahman Ali",
-    },
-    {
-      id: "BB1004",
-      customer: "Nusrat Jahan",
-      date: "Nov 19, 2026",
-      items: 4,
-      amount: 730,
-      status: "Delivered",
-      deliveryman: "Abdul Karim",
-    },
-  ]);
+  const [orders,setOrders] = useState([]);
+  const { refetch, isError, error, isLoading, isFetching, allOrders } =
+    useAllOrders();
+  if (isLoading) {
+    return <p>Loading orders...</p>;
+  }
+
+  if (isError) {
+    return <p>Error: {error.message}</p>;
+  }
+  setOrders(allOrders);
+  console.log('from order',orders);
+  // const [orders, setOrders] = useState([
+  //   {
+  //     id: "BB1001",
+  //     customer: "Rahim Ahmed",
+  //     date: "Nov 18, 2026",
+  //     items: 5,
+  //     amount: 1250,
+  //     status: "Pending",
+  //     deliveryman: "Not Assigned",
+  //   },
+  //   {
+  //     id: "BB1002",
+  //     customer: "Karim Hossain",
+  //     date: "Nov 18, 2026",
+  //     items: 3,
+  //     amount: 850,
+  //     status: "Processing",
+  //     deliveryman: "Abdul Karim",
+  //   },
+  //   {
+  //     id: "BB1003",
+  //     customer: "Sumi Akter",
+  //     date: "Nov 19, 2026",
+  //     items: 7,
+  //     amount: 1560,
+  //     status: "On the Way",
+  //     deliveryman: "Rahman Ali",
+  //   },
+  //   {
+  //     id: "BB1004",
+  //     customer: "Nusrat Jahan",
+  //     date: "Nov 19, 2026",
+  //     items: 4,
+  //     amount: 730,
+  //     status: "Delivered",
+  //     deliveryman: "Abdul Karim",
+  //   },
+  // ]);
 
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
 
   const filteredOrders = orders.filter((order) => {
     const matchesSearch =
-      order.id.toLowerCase().includes(search.toLowerCase()) ||
-      order.customer.toLowerCase().includes(search.toLowerCase());
+      order?.shortOrderId?.toLowerCase().includes(search?.toLowerCase()) ||
+      order?.customer?.toLowerCase().includes(search?.toLowerCase());
 
-    const matchesFilter =
-      filter === "All" || order.status === filter;
+    const matchesFilter = filter === "All" || order.status === filter;
 
     return matchesSearch && matchesFilter;
   });
 
   const updateStatus = (id, status) => {
     setOrders((prev) =>
-      prev.map((order) =>
-        order.id === id ? { ...order, status } : order
-      )
+      prev.map((order) => (order.id === id ? { ...order, status } : order)),
     );
   };
 
@@ -81,9 +84,7 @@ const ManageOrders = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-800">
-          Manage Orders
-        </h1>
+        <h1 className="text-2xl font-bold text-slate-800">Manage Orders</h1>
         <p className="mt-1 text-sm text-gray-500">
           Manage and monitor all customer orders
         </p>
@@ -92,18 +93,31 @@ const ManageOrders = () => {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {[
           { title: "Total Orders", value: orders.length, icon: ShoppingBag },
-          { title: "Pending Orders", value: orders.filter(o => o.status === "Pending").length, icon: Package },
-          { title: "Delivered", value: orders.filter(o => o.status === "Delivered").length, icon: Truck },
+          {
+            title: "Pending Orders",
+            value: orders.filter((o) => o.status === "Pending").length,
+            icon: Package,
+          },
+          {
+            title: "Delivered",
+            value: orders.filter((o) => o.status === "Delivered").length,
+            icon: Truck,
+          },
         ].map((item) => {
           const Icon = item.icon;
           return (
-            <div key={item.title} className="flex items-center gap-4 rounded-2xl border bg-white p-5 shadow-sm">
+            <div
+              key={item.title}
+              className="flex items-center gap-4 rounded-2xl border bg-white p-5 shadow-sm"
+            >
               <div className="rounded-xl bg-blue-50 p-3 text-blue-600">
                 <Icon size={25} />
               </div>
               <div>
                 <p className="text-sm text-gray-500">{item.title}</p>
-                <h2 className="text-2xl font-bold text-slate-800">{item.value}</h2>
+                <h2 className="text-2xl font-bold text-slate-800">
+                  {item.value}
+                </h2>
               </div>
             </div>
           );
@@ -112,12 +126,13 @@ const ManageOrders = () => {
 
       <div className="rounded-2xl border bg-white p-4 shadow-sm sm:p-6">
         <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-lg font-bold text-slate-800">
-            All Orders
-          </h2>
+          <h2 className="text-lg font-bold text-slate-800">All Orders</h2>
 
           <div className="relative w-full sm:max-w-xs">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+            <Search
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+              size={18}
+            />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -128,7 +143,14 @@ const ManageOrders = () => {
         </div>
 
         <div className="mb-5 flex gap-2 overflow-x-auto pb-2">
-          {["All", "Pending", "Processing", "On the Way", "Delivered", "Cancelled"].map((status) => (
+          {[
+            "All",
+            "Pending",
+            "Processing",
+            "On the Way",
+            "Delivered",
+            "Cancelled",
+          ].map((status) => (
             <button
               key={status}
               onClick={() => setFilter(status)}
@@ -165,7 +187,9 @@ const ManageOrders = () => {
                   <td className="whitespace-nowrap p-4">{order.date}</td>
                   <td className="p-4 font-semibold">৳{order.amount}</td>
                   <td className="p-4">
-                    <span className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${statusStyle[order.status]}`}>
+                    <span
+                      className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${statusStyle[order.status]}`}
+                    >
                       {order.status}
                     </span>
                   </td>
@@ -176,7 +200,13 @@ const ManageOrders = () => {
                       onChange={(e) => updateStatus(order.id, e.target.value)}
                       className="rounded-lg border px-2 py-2 text-xs outline-none"
                     >
-                      {["Pending", "Processing", "On the Way", "Delivered", "Cancelled"].map(s => (
+                      {[
+                        "Pending",
+                        "Processing",
+                        "On the Way",
+                        "Delivered",
+                        "Cancelled",
+                      ].map((s) => (
                         <option key={s}>{s}</option>
                       ))}
                     </select>
@@ -187,9 +217,7 @@ const ManageOrders = () => {
           </table>
 
           {filteredOrders.length === 0 && (
-            <p className="py-10 text-center text-gray-500">
-              No orders found.
-            </p>
+            <p className="py-10 text-center text-gray-500">No orders found.</p>
           )}
         </div>
 

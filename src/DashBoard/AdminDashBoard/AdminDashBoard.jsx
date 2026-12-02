@@ -52,58 +52,58 @@ const AdminDashboard = () => {
   const menuItems = [
     {
       name: "Home",
-      path: "/dashboard/admin/adminHome",
+      path: "adminHome",
       icon: LayoutDashboard,
       end: true,
     },
     {
       name: "Manage Products",
-      path: "/dashboard/admin/manageProducts",
+      path: "manageProducts",
       icon: Package,
     },
     {
       name: "Manage Orders",
-      path: "/dashboard/admin/manageOrders",
+      path: "manageOrders",
       icon: ShoppingCart,
     },
     {
       name: "Manage Users",
-      path: "/dashboard/admin/manageUsers",
+      path: "manageUsers",
       icon: Users,
     },
     {
       name: "Manage Customers",
-      path: "/dashboard/admin/manageCustomers",
+      path: "manageCustomers",
       icon: Users,
     },
     {
       name: "Manage Categories",
-      path: "/dashboard/admin/manageCategories",
+      path: "manageCategories",
       icon: BiCategory,
     },
     {
       name: "Manage Delivery",
-      path: "/dashboard/admin/manageDelivery",
+      path: "manageDelivery",
       icon: Truck,
     },
     {
       name: "Manage Deliverymen",
-      path: "/dashboard/admin/manageDeliveryMen",
+      path: "manageDeliveryMen",
       icon: Truck,
     },
     {
       name: "Reports",
-      path: "/dashboard/admin/reports",
+      path: "reports",
       icon: ChartNoAxesCombined,
     },
     {
       name: "Payments",
-      path: "/dashboard/admin/payments",
+      path: "payments",
       icon: RiSecurePaymentFill,
     },
     {
       name: "Settings",
-      path: "/dashboard/admin/settings",
+      path: "settings",
       icon: Settings,
     },
     {

@@ -59,7 +59,8 @@ function SignIn() {
                   timer: 1500,
                 });
                 form.reset();
-                navigate('/');
+                // navigate('/');
+                navigate("/dashboard", { replace: true });
                 
     })
     .catch(err=>{

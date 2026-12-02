@@ -73,42 +73,42 @@ function Router() {
 
       {/* Customer Dashboard */}
       
-        <Route path="/dashboard/customer" element={<CustomerProtectedRoute><CustomerDashBoard /></CustomerProtectedRoute>} >
-          <Route path="/dashboard/customer/customerHome" element={<CustomerHome></CustomerHome>} />
-          <Route path="/dashboard/customer/myOrders" element={<MyOrders></MyOrders>} />
-          <Route path="/dashboard/customer/myWishlist" element={<MyWishList></MyWishList>} />
-          <Route path="/dashboard/customer/myProfile" element={<MyProfile></MyProfile>} />
-          <Route path="/dashboard/customer/addressBook" element={<AddressBook></AddressBook>} />
-          <Route path="/dashboard/customer/support" element={<Support></Support>} />
+        <Route  path="/dashboard/customer" element={<CustomerProtectedRoute><CustomerDashBoard /></CustomerProtectedRoute>} >
+          <Route index path="customerHome" element={<CustomerHome></CustomerHome>} />
+          <Route path="myOrders" element={<MyOrders></MyOrders>} />
+          <Route path="myWishlist" element={<MyWishList></MyWishList>} />
+          <Route path="myProfile" element={<MyProfile></MyProfile>} />
+          <Route path="addressBook" element={<AddressBook></AddressBook>} />
+          <Route path="support" element={<Support></Support>} />
         </Route>
       
       
 
       {/* Admin Dashboard */}
       
-        <Route path="/dashboard/admin" element={<AdminProtectedRoute><AdminDashBoard /></AdminProtectedRoute>} >
-          <Route path="/dashboard/admin/adminHome" element={<AdminHome></AdminHome>} />
-          <Route path="/dashboard/admin/manageProducts" element={<ManageProducts></ManageProducts>} />
-          <Route path="/dashboard/admin/manageOrders" element={<ManageOrders></ManageOrders>} />
-          <Route path="/dashboard/admin/manageUsers" element={<ManageUsers></ManageUsers>} />
-          <Route path="/dashboard/admin/manageCustomers" element={<ManageCustomers></ManageCustomers>} />
-          <Route path="/dashboard/admin/manageCategories" element={<ManageCategories></ManageCategories>} />
-          <Route path="/dashboard/admin/manageDelivery" element={<ManageDelivery></ManageDelivery>} />
-          <Route path="/dashboard/admin/manageDeliveryMen" element={<ManageDeliverymen></ManageDeliverymen>} />
-          <Route path="/dashboard/admin/reports" element={<Reports></Reports>} />
-          <Route path="/dashboard/admin/payments" element={<Payments></Payments>} />
-          <Route path="/dashboard/admin/settings" element={<AdminSetting></AdminSetting>} />
+        <Route  path="/dashboard/admin" element={<AdminProtectedRoute><AdminDashBoard /></AdminProtectedRoute>} >
+          <Route index path="adminHome" element={<AdminHome></AdminHome>} />
+          <Route path="manageProducts" element={<ManageProducts></ManageProducts>} />
+          <Route path="manageOrders" element={<ManageOrders></ManageOrders>} />
+          <Route path="manageUsers" element={<ManageUsers></ManageUsers>} />
+          <Route path="manageCustomers" element={<ManageCustomers></ManageCustomers>} />
+          <Route path="manageCategories" element={<ManageCategories></ManageCategories>} />
+          <Route path="manageDelivery" element={<ManageDelivery></ManageDelivery>} />
+          <Route path="manageDeliveryMen" element={<ManageDeliverymen></ManageDeliverymen>} />
+          <Route path="reports" element={<Reports></Reports>} />
+          <Route path="payments" element={<Payments></Payments>} />
+          <Route path="settings" element={<AdminSetting></AdminSetting>} />
         </Route>
       
 
       {/* Deliveryman Dashboard */}
       
-        <Route path="/dashboard/deliveryman" element={<DeliverymanProtectedRoute><DeliveryManDashBoard /></DeliverymanProtectedRoute>} >
-          <Route path="/dashboard/deliveryman/deliverymanHome" element={<DeliverymanHome></DeliverymanHome>} />
-          <Route path="/dashboard/deliveryman/myDeliveries" element={<MyDeliveries></MyDeliveries>} />
-          <Route path="/dashboard/deliveryman/earnings" element={<Earnings></Earnings>} />
-          <Route path="/dashboard/deliveryman/profile" element={<DeliveryProfile></DeliveryProfile>} />
-          <Route path="/dashboard/deliveryman/support" element={<DeliverySupport></DeliverySupport>} />
+        <Route  path="/dashboard/deliveryman" element={<DeliverymanProtectedRoute><DeliveryManDashBoard /></DeliverymanProtectedRoute>} >
+          <Route index path="deliverymanHome" element={<DeliverymanHome></DeliverymanHome>} />
+          <Route path="myDeliveries" element={<MyDeliveries></MyDeliveries>} />
+          <Route path="earnings" element={<Earnings></Earnings>} />
+          <Route path="profile" element={<DeliveryProfile></DeliveryProfile>} />
+          <Route path="support" element={<DeliverySupport></DeliverySupport>} />
         </Route>
       
 

@@ -34,33 +34,33 @@ const CustomerDashboard = () => {
   const menuItems = [
     {
       name: "Home",
-      path: "/dashboard/customer/customerHome",
+      path: "customerHome",
       icon: LayoutDashboard,
       end: true,
     },
     {
       name: "My Orders",
-      path: "/dashboard/customer/myOrders",
+      path: "myOrders",
       icon: ShoppingBag,
     },
     {
       name: "My Wishlist",
-      path: "/dashboard/customer/myWishlist",
+      path: "myWishlist",
       icon: Heart,
     },
     {
       name: "My Profile",
-      path: "/dashboard/customer/myProfile",
+      path: "myProfile",
       icon: UserRound,
     },
     {
       name: "Address Book",
-      path: "/dashboard/customer/addressBook",
+      path: "addressBook",
       icon: MapPin,
     },
     {
       name: "Support",
-      path: "/dashboard/customer/support",
+      path: "support",
       icon: CircleHelp,
     },
     {

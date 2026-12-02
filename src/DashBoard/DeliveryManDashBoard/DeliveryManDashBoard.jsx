@@ -35,28 +35,28 @@ const DeliverymanDashboard = () => {
   const menuItems = [
     {
       name: "Home",
-      path: "/dashboard/deliveryman/deliverymanHome",
+      path: "deliverymanHome",
       icon: LayoutDashboard,
       end: true,
     },
     {
       name: "My Deliveries",
-      path: "/dashboard/deliveryman/myDeliveries",
+      path: "myDeliveries",
       icon: PackageCheck,
     },
     {
       name: "Earnings",
-      path: "/dashboard/deliveryman/earnings",
+      path: "earnings",
       icon: Wallet,
     },
     {
       name: "Profile",
-      path: "/dashboard/deliveryman/profile",
+      path: "profile",
       icon: UserRound,
     },
     {
       name: "Support",
-      path: "/dashboard/deliveryman/support",
+      path: "support",
       icon: CircleHelp,
     },
     {
