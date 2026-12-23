@@ -72,6 +72,9 @@ const Orders = () => {
             <h3 className="font-bold text-lg">
              Order Id: {order.shortOrderId}
             </h3>
+            <p>
+              Order PhoneNumer: {order?.phoneNumber}
+            </p>
 
             <p>
               Status: {order.status}
@@ -80,6 +83,7 @@ const Orders = () => {
             <p>
               Items: {order?.items}
             </p>
+
 
             <p className="text-sm text-gray-500">
               {new Date(order.createdAt).toLocaleString()}

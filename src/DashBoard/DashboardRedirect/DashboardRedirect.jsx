@@ -24,6 +24,11 @@ function DashboardRedirect() {
   }
   if (!user) return <Navigate to="/login" replace />;
 
+  if(!userInfo?.role){
+    
+    return <Navigate to="/" />
+  }
+
   const dashboardPaths = {
     customer: "/dashboard/customer",
     admin: "/dashboard/admin",

@@ -10,12 +10,17 @@ const useUser = () => {
   const [userInfo, setUserInfo] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
+
+  
+  console.log('from useUser',user);
+
   useEffect(() => {
     if (loading) return;
 
     if (!user?.email) {
       setUserInfo(null);
       setIsLoading(false);
+      console.log('return from userUser')
       return;
     }
 

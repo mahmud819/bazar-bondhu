@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import axios from "axios";
+// import axios from "axios";
 
 import {
   Search,
@@ -81,6 +81,7 @@ function TrackOrder() {
       );
 
       if (response.data.success) {
+        console.log(response.data);
         setOrder(response.data.order);
         setError("");
       } else {
@@ -420,7 +421,7 @@ function TrackOrder() {
 
                 <div className="space-y-3">
 
-                  {order.items.map((item, index) => (
+                  {/* {order.items.map((item, index) => (
                     <div
                       key={`${item.name}-${index}`}
                       className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3"
@@ -435,7 +436,8 @@ function TrackOrder() {
                       </span>
 
                     </div>
-                  ))}
+                  ))} */}
+                  {order?.items}
 
                 </div>
 
