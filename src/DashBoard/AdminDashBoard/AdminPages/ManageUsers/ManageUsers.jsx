@@ -8,6 +8,7 @@ import {
   Users,
   UserRound,
 } from "lucide-react";
+import useAllUsers from "../../../../Hooks/CustomHooks/UseAllUsers/useAllUsers";
 
 const initialUsers = [
   {
@@ -63,12 +64,15 @@ const initialUsers = [
 ];
 
 const ManageUsers = () => {
-  const [users, setUsers] = useState(initialUsers);
+  
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [selectedUser, setSelectedUser] = useState(null);
+  const {users, isloading, isFetching, isError, error, refetch} = useAllUsers();
+  const [allUsers, setAllUsers] = useState(users);
+  console.log(users);
 
-  const filteredUsers = users.filter((user) => {
+  const filteredUsers = allUsers.filter((user) => {
     const searchMatch =
       user.name.toLowerCase().includes(search.toLowerCase()) ||
       user.email.toLowerCase().includes(search.toLowerCase());
@@ -80,7 +84,7 @@ const ManageUsers = () => {
   });
 
   const toggleStatus = (id) => {
-    setUsers((previousUsers) =>
+    setAllUsers((previousUsers) =>
       previousUsers.map((user) =>
         user.id === id
           ? {
@@ -99,13 +103,15 @@ const ManageUsers = () => {
     }
   };
 
-  const activeUsers = users.filter(
+  const activeUsers = allUsers.filter(
     (user) => user.status === "Active"
   ).length;
 
-  const blockedUsers = users.filter(
+  const blockedUsers = allUsers.filter(
     (user) => user.status === "Blocked"
   ).length;
+
+  // conslole.log('')
 
   return (
     <div className="space-y-6">
@@ -129,7 +135,7 @@ const ManageUsers = () => {
             <div>
               <p className="text-sm text-gray-500">Total Users</p>
               <h2 className="text-2xl font-bold text-gray-800">
-                {users.length}
+                {allUsers.length}
               </h2>
             </div>
           </div>
@@ -306,7 +312,7 @@ const ManageUsers = () => {
                     colSpan="6"
                     className="px-5 py-10 text-center text-gray-500"
                   >
-                    No users found.
+                    No allUsers found.
                   </td>
                 </tr>
               )}
