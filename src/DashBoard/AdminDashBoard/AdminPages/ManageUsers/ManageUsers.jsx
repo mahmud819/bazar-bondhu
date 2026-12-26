@@ -1,14 +1,7 @@
-
-import React, { useState } from "react";
-import {
-  Search,
-  Eye,
-  Ban,
-  CheckCircle,
-  Users,
-  UserRound,
-} from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Search, Eye, Ban, CheckCircle, Users, UserRound } from "lucide-react";
 import useAllUsers from "../../../../Hooks/CustomHooks/UseAllUsers/useAllUsers";
+import { axiosSecure } from "../../../../Hooks/CustomHooks/UseAxiosSecure/useAxiosSecure";
 
 const initialUsers = [
   {
@@ -64,62 +57,67 @@ const initialUsers = [
 ];
 
 const ManageUsers = () => {
-  
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [selectedUser, setSelectedUser] = useState(null);
-  const {users, isloading, isFetching, isError, error, refetch} = useAllUsers();
-  const [allUsers, setAllUsers] = useState(users);
-  console.log(users);
 
-  const filteredUsers = allUsers.filter((user) => {
+  const {
+    users = [],
+    isLoading,
+    isFetching,
+    isError,
+    error,
+    refetch,
+  } = useAllUsers();
+
+  // Search and filter users
+  const filteredUsers = users.filter((user) => {
+    const searchText = search.toLowerCase();
+
     const searchMatch =
-      user.name.toLowerCase().includes(search.toLowerCase()) ||
-      user.email.toLowerCase().includes(search.toLowerCase());
+      (user.name || "").toLowerCase().includes(searchText) ||
+      (user.email || "").toLowerCase().includes(searchText);
 
-    const statusMatch =
-      statusFilter === "All" || user.status === statusFilter;
+    const statusMatch = statusFilter === "All" || user.status === statusFilter;
 
     return searchMatch && statusMatch;
   });
 
-  const toggleStatus = (id) => {
-    setAllUsers((previousUsers) =>
-      previousUsers.map((user) =>
-        user.id === id
-          ? {
-              ...user,
-              status: user.status === "Active" ? "Blocked" : "Active",
-            }
-          : user
-      )
-    );
+  // Statistics
+  const activeUsers = users.filter((user) => user.status === "Active").length;
 
-    if (selectedUser?.id === id) {
-      setSelectedUser((previousUser) => ({
-        ...previousUser,
-        status: previousUser.status === "Active" ? "Blocked" : "Active",
-      }));
+  const blockedUsers = users.filter((user) => user.status === "Blocked").length;
+
+  // Loading
+  if (isLoading) {
+    return <p>Loading users...</p>;
+  }
+
+  // Error
+  if (isError) {
+    return <p>Error: {error?.message}</p>;
+  }
+
+  // status toggle function
+
+  const handleStatusChange = async (id, status) => {
+    console.log('from handle status',id, status);
+    try {
+      const res = await axiosSecure.patch(`/users/status/${id}`);
+
+      if (res.data.success) {
+        refetch();
+        console.log("Status updated successfully");
+      }
+    } catch (error) {
+      console.error("Failed to update status:", error);
     }
   };
-
-  const activeUsers = allUsers.filter(
-    (user) => user.status === "Active"
-  ).length;
-
-  const blockedUsers = allUsers.filter(
-    (user) => user.status === "Blocked"
-  ).length;
-
-  // conslole.log('')
-
   return (
     <div className="space-y-6">
       {/* Heading */}
       <div>
-        <h1 className="text-2xl font-bold text-gray-800">
-          Manage Users
-        </h1>
+        <h1 className="text-2xl font-bold text-gray-800">Manage Users</h1>
         <p className="mt-1 text-sm text-gray-500">
           View and manage Bazar Bondhu customer accounts.
         </p>
@@ -135,7 +133,7 @@ const ManageUsers = () => {
             <div>
               <p className="text-sm text-gray-500">Total Users</p>
               <h2 className="text-2xl font-bold text-gray-800">
-                {allUsers.length}
+                {users.length}
               </h2>
             </div>
           </div>
@@ -174,9 +172,7 @@ const ManageUsers = () => {
       <div className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
         <div className="flex flex-col justify-between gap-4 p-5 md:flex-row md:items-center">
           <div>
-            <h2 className="text-lg font-bold text-gray-800">
-              All Users
-            </h2>
+            <h2 className="text-lg font-bold text-gray-800">All Users</h2>
             <p className="text-sm text-gray-500">
               Manage registered customer accounts
             </p>
@@ -225,40 +221,29 @@ const ManageUsers = () => {
             <tbody>
               {filteredUsers.map((user) => (
                 <tr
-                  key={user.id}
+                  key={user._id}
                   className="border-t border-gray-100 hover:bg-gray-50"
                 >
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-3">
                       <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100">
-                        <UserRound
-                          className="text-green-700"
-                          size={20}
-                        />
+                        <UserRound className="text-green-700" size={20} />
                       </div>
 
                       <div>
                         <p className="font-semibold text-gray-800">
                           {user.name}
                         </p>
-                        <p className="text-xs text-gray-500">
-                          {user.email}
-                        </p>
+                        <p className="text-xs text-gray-500">{user.email}</p>
                       </div>
                     </div>
                   </td>
 
-                  <td className="px-5 py-4 text-gray-600">
-                    {user.phone}
-                  </td>
+                  <td className="px-5 py-4 text-gray-600">{user.phone}</td>
 
-                  <td className="px-5 py-4 text-gray-600">
-                    {user.address}
-                  </td>
+                  <td className="px-5 py-4 text-gray-600">{user.address}</td>
 
-                  <td className="px-5 py-4 text-gray-600">
-                    {user.joined}
-                  </td>
+                  <td className="px-5 py-4 text-gray-600">{user.joined}</td>
 
                   <td className="px-5 py-4">
                     <span
@@ -283,7 +268,11 @@ const ManageUsers = () => {
                       </button>
 
                       <button
-                        onClick={() => toggleStatus(user.id)}
+                        // onClick={() => toggleStatus(user._id)}
+                        defaultValue={user.status}
+                        onClick={(e) =>
+                          handleStatusChange(user._id, e.target.value)
+                        }
                         title={
                           user.status === "Active"
                             ? "Block user"
@@ -326,9 +315,7 @@ const ManageUsers = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
             <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-xl font-bold text-gray-800">
-                User Details
-              </h2>
+              <h2 className="text-xl font-bold text-gray-800">User Details</h2>
 
               <button
                 onClick={() => setSelectedUser(null)}
