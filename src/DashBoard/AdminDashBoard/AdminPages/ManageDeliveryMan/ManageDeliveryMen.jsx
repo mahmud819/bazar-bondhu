@@ -29,16 +29,20 @@ const ManageDeliverymen = () => {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  const [formData, setFormData] = useState({
-    name: "",
-    phone: "",
-    email: "",
-    password: "",
-    terms: false,
-    address: ""
-  });
+  const initialFormData = {
+  name: "",
+  phone: "",
+  email: "",
+  password: "",
+  role: "deliveryman",
+  terms: false,
+  address: ""
+};
 
-   const { createUser,userProfileUpdate } = useAuth();
+  const [formData, setFormData] = useState(initialFormData);
+
+   const { createUser,userProfileUpdate,userLogOut } = useAuth();
+   const axiosSecure = useAxiosSecure();
 
   // Fetch all deliverymen
   const fetchDeliverymen = async () => {
@@ -77,94 +81,72 @@ const ManageDeliverymen = () => {
   };
 
   // Add deliveryman
-  const handleAddDeliveryman = async (e) => {
-    e.preventDefault();
+ const handleAddDeliveryman = async (e) => {
+  e.preventDefault();
 
-    console.log('from handle add deliveryman', formData.email);
+  try {
+    setSubmitting(true);
+    setError("");
 
+    if (!formData.email || !formData.password) {
+      throw new Error("Email and password are required");
+    }
+
+    if (formData.password.length < 6) {
+      throw new Error("Password must be at least 6 characters");
+    }
+
+    // Send information to backend
+    const response = await axiosSecure.post(
+      "/users",
+      formData
+    );
+
+    if (response.data.success) {
+      // await fetchDeliverymen();
+
+      Swal.fire({
+        position: "top-end",
+        icon: "success",
+        title: "Deliveryman account created successfully!",
+        showConfirmButton: false,
+        timer: 1500
+      });
+
+      setFormData(initialFormData);
+      setShowModal(false);
+    }
+
+  } catch (error) {
+    console.error("Add deliveryman error:", error);
+
+    setError(
+      error.response?.data?.message ||
+      error.message ||
+      "Failed to create deliveryman"
+    );
+
+  } finally {
+    setSubmitting(false);
     createUser(formData.email, formData.password)
-          .then((res) => {
-            console.log(res)
-              Swal.fire({
-                position: "top-end",
-                icon: "success",
-                title: "Account Create for Deliveryman is Completed",
-                showConfirmButton: false,
-                timer: 1500,
-              });
-              userProfileUpdate(formData.name,formData.phone)
-              .then(()=>{
-                console.log('user profile updated successful')
-              })
-              .catch(err=>{
-                console.log(err);
-                // setMessage(err?.message);
-              })
-    
-              // User information send to database
-              useAxiosSecure.post('/users',formData)
-              .then(res=>{
-                console.log(res.data)
-              })
-              .catch(error=>{
-                console.log(error)
-              })
-    
-              // form data reset
-              setFormData({
-                name: "",
-                phone: "",
-                email: "",
-                password: "",
-                terms: false,
-              });
-              //  navigate('/signIn');
-            
-            console.log(res);
-          })
-          .catch((err) => {
-            console.log(err, err?.message);
-            // setMessage(err.message);
-          });
-
-    // try {
-    //   setSubmitting(true);
-    //   setError("");
-
-    //   const response = await fetch(`${API_URL}/deliverymen`, {
-    //     method: "POST",
-    //     headers: {
-    //       "Content-Type": "application/json"
-    //     },
-    //     body: JSON.stringify(formData)
-    //   });
-
-    //   const data = await response.json();
-
-    //   if (!response.ok) {
-    //     throw new Error(data.message || "Failed to add deliveryman");
-    //   }
-
-    //   setDeliverymen(prev => [
-    //     data.deliveryman,
-    //     ...prev
-    //   ]);
-
-    //   setFormData({
-    //     name: "",
-    //     phone: "",
-    //     email: "",
-    //     address: ""
-    //   });
-
-    //   setShowModal(false);
-
-    // } catch (error) {
-    //   setError(error.message);
-    // } finally {
-    //   setSubmitting(false);
-    // }
-  };
+    .then(res=>{
+      console.log(res);
+    })
+    .catch(err=>{
+      console.log(err,err.message);
+      setError(err.message);
+    })
+    userProfileUpdate(formData.name,formData.address)
+    .then(res=>{
+      console.log(res)
+    })
+    .catch(err=>{
+      console.log(err.message)
+      setError(err.message);
+    })
+    userLogOut();
+  }
+};
 
 
 
@@ -294,6 +276,7 @@ const ManageDeliverymen = () => {
           <p className="mt-1 text-sm text-gray-500">
             Manage your delivery partners
           </p>
+          
         </div>
 
         <button
@@ -619,6 +602,21 @@ const ManageDeliverymen = () => {
                   value={formData.email}
                   onChange={handleInputChange}
                   placeholder="example@gmail.com"
+                  className="w-full rounded-xl border p-3 outline-none focus:border-green-500"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-sm font-medium">
+                  Password
+                </label>
+
+                <input
+                  type="password"
+                  name="password"
+                  value={formData.password}
+                  onChange={handleInputChange}
+                  placeholder="Enter password"
                   className="w-full rounded-xl border p-3 outline-none focus:border-green-500"
                 />
               </div>
