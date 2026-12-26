@@ -13,6 +13,10 @@ import {
   Mail,
   Users
 } from "lucide-react";
+import useAuth from "../../../../Hooks/CustomHooks/UseAuth/useAuth";
+import Swal from "sweetalert2";
+import useAxiosPublic from "../../../../Hooks/CustomHooks/UseAxiosPublic/useAxiosPublic";
+import useAxiosSecure from "../../../../Hooks/CustomHooks/UseAxiosSecure/useAxiosSecure";
 
 const API_URL = "http://localhost:5000";
 
@@ -29,8 +33,12 @@ const ManageDeliverymen = () => {
     name: "",
     phone: "",
     email: "",
+    password: "",
+    terms: false,
     address: ""
   });
+
+   const { createUser,userProfileUpdate } = useAuth();
 
   // Fetch all deliverymen
   const fetchDeliverymen = async () => {
@@ -72,44 +80,93 @@ const ManageDeliverymen = () => {
   const handleAddDeliveryman = async (e) => {
     e.preventDefault();
 
-    try {
-      setSubmitting(true);
-      setError("");
+    console.log('from handle add deliveryman', formData.email);
 
-      const response = await fetch(`${API_URL}/deliverymen`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(formData)
-      });
+    createUser(formData.email, formData.password)
+          .then((res) => {
+            console.log(res)
+              Swal.fire({
+                position: "top-end",
+                icon: "success",
+                title: "Account Create for Deliveryman is Completed",
+                showConfirmButton: false,
+                timer: 1500,
+              });
+              userProfileUpdate(formData.name,formData.phone)
+              .then(()=>{
+                console.log('user profile updated successful')
+              })
+              .catch(err=>{
+                console.log(err);
+                // setMessage(err?.message);
+              })
+    
+              // User information send to database
+              useAxiosSecure.post('/users',formData)
+              .then(res=>{
+                console.log(res.data)
+              })
+              .catch(error=>{
+                console.log(error)
+              })
+    
+              // form data reset
+              setFormData({
+                name: "",
+                phone: "",
+                email: "",
+                password: "",
+                terms: false,
+              });
+              //  navigate('/signIn');
+            
+            console.log(res);
+          })
+          .catch((err) => {
+            console.log(err, err?.message);
+            // setMessage(err.message);
+          });
 
-      const data = await response.json();
+    // try {
+    //   setSubmitting(true);
+    //   setError("");
 
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to add deliveryman");
-      }
+    //   const response = await fetch(`${API_URL}/deliverymen`, {
+    //     method: "POST",
+    //     headers: {
+    //       "Content-Type": "application/json"
+    //     },
+    //     body: JSON.stringify(formData)
+    //   });
 
-      setDeliverymen(prev => [
-        data.deliveryman,
-        ...prev
-      ]);
+    //   const data = await response.json();
 
-      setFormData({
-        name: "",
-        phone: "",
-        email: "",
-        address: ""
-      });
+    //   if (!response.ok) {
+    //     throw new Error(data.message || "Failed to add deliveryman");
+    //   }
 
-      setShowModal(false);
+    //   setDeliverymen(prev => [
+    //     data.deliveryman,
+    //     ...prev
+    //   ]);
 
-    } catch (error) {
-      setError(error.message);
-    } finally {
-      setSubmitting(false);
-    }
+    //   setFormData({
+    //     name: "",
+    //     phone: "",
+    //     email: "",
+    //     address: ""
+    //   });
+
+    //   setShowModal(false);
+
+    // } catch (error) {
+    //   setError(error.message);
+    // } finally {
+    //   setSubmitting(false);
+    // }
   };
+
+
 
   // Change availability
   const changeAvailability = async (id, availability) => {
