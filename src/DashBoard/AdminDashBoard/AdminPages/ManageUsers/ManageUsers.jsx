@@ -115,7 +115,7 @@ const ManageUsers = () => {
   };
   return (
     <div className="space-y-6">
-      {/* Heading */}
+      {/* Heading */}ma
       <div>
         <h1 className="text-2xl font-bold text-gray-800">Manage Users</h1>
         <p className="mt-1 text-sm text-gray-500">
@@ -248,7 +248,7 @@ const ManageUsers = () => {
                   <td className="px-5 py-4">
                     <span
                       className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                        user.status === "Active"
+                        user.status === "active"
                           ? "bg-green-100 text-green-700"
                           : "bg-red-100 text-red-700"
                       }`}

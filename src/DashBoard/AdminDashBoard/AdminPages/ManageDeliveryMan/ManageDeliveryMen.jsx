@@ -9,19 +9,17 @@ import {
   Trash2,
   Ban,
   CheckCircle,
-  MapPin,
-  Mail,
   Users
 } from "lucide-react";
 import useAuth from "../../../../Hooks/CustomHooks/UseAuth/useAuth";
 import Swal from "sweetalert2";
-import useAxiosPublic from "../../../../Hooks/CustomHooks/UseAxiosPublic/useAxiosPublic";
 import useAxiosSecure from "../../../../Hooks/CustomHooks/UseAxiosSecure/useAxiosSecure";
+import useDeliveryman from "../../../../Hooks/CustomHooks/UseDeliveryman/useDeliveryman";
 
 const API_URL = "http://localhost:5000";
 
 const ManageDeliverymen = () => {
-  const [deliverymen, setDeliverymen] = useState([]);
+  // const [deliverymen, setDeliverymen] = useState([]);
   const [search, setSearch] = useState("");
 
   const [showModal, setShowModal] = useState(false);
@@ -44,31 +42,15 @@ const ManageDeliverymen = () => {
    const { createUser,userProfileUpdate,userLogOut } = useAuth();
    const axiosSecure = useAxiosSecure();
 
-  // Fetch all deliverymen
-  const fetchDeliverymen = async () => {
-    try {
-      setLoading(true);
-      setError("");
+   const {deliverymen,
+    isLoading,
+    isError,
+    refetch} = useDeliveryman();
+    console.log(deliverymen);
 
-      const response = await fetch(`${API_URL}/deliverymen`);
-
-      if (!response.ok) {
-        throw new Error("Failed to fetch deliverymen");
-      }
-
-      const data = await response.json();
-      setDeliverymen(data);
-
-    } catch (error) {
-      setError(error.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchDeliverymen();
-  }, []);
+  if(isError){
+    setError('failed to load deliverymen information');
+  }
 
   // Form input handler
   const handleInputChange = (e) => {
@@ -150,67 +132,81 @@ const ManageDeliverymen = () => {
 
 
 
+
   // Change availability
-  const changeAvailability = async (id, availability) => {
-    try {
-      const response = await fetch(
-        `${API_URL}/deliverymen/availability/${id}`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({ availability })
-        }
-      );
+  // const changeAvailability = async (id, availability) => {
+  //   try {
+  //     const response = await fetch(
+  //       `${API_URL}/deliverymen/availability/${id}`,
+  //       {
+  //         method: "PATCH",
+  //         headers: {
+  //           "Content-Type": "application/json"
+  //         },
+  //         body: JSON.stringify({ availability })
+  //       }
+  //     );
 
-      if (!response.ok) {
-        throw new Error("Failed to update availability");
-      }
+  //     if (!response.ok) {
+  //       throw new Error("Failed to update availability");
+  //     }
 
-      setDeliverymen(prev =>
-        prev.map(d =>
-          d._id === id
-            ? { ...d, availability }
-            : d
-        )
-      );
+  //     // setDeliverymen(prev =>
+  //     //   prev.map(d =>
+  //     //     d._id === id
+  //     //       ? { ...d, availability }
+  //     //       : d
+  //     //   )
+  //     // );
 
-    } catch (error) {
-      alert(error.message);
-    }
-  };
+  //   } catch (error) {
+  //     alert(error.message);
+  //   }
+  // };
 
   // Block / Activate deliveryman
-  const changeAccountStatus = async (id, accountStatus) => {
+  const handleChangeAccountStatus = async (id, accountStatus) => {
+
+    console.log('from account status',id, accountStatus)
     try {
-      const response = await fetch(
-        `${API_URL}/deliverymen/account-status/${id}`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({ accountStatus })
+          const res = await axiosSecure.patch(`/users/status/${id}`);
+    
+          if (res.data.success) {
+            refetch();
+            console.log("Status updated successfully");
+          }
+        } catch (error) {
+          console.error("Failed to update status:", error);
         }
-      );
+        refetch()
+      };
+    // try {
+    //   const response = await fetch(
+    //     `${API_URL}/deliverymen/account-status/${id}`,
+    //     {
+    //       method: "PATCH",
+    //       headers: {
+    //         "Content-Type": "application/json"
+    //       },
+    //       body: JSON.stringify({ accountStatus })
+    //     }
+    //   );
 
-      if (!response.ok) {
-        throw new Error("Failed to update account status");
-      }
+    //   if (!response.ok) {
+    //     throw new Error("Failed to update account status");
+    //   }
 
-      setDeliverymen(prev =>
-        prev.map(d =>
-          d._id === id
-            ? { ...d, accountStatus }
-            : d
-        )
-      );
+    //   // setDeliverymen(prev =>
+    //   //   prev.map(d =>
+    //   //     d._id === id
+    //   //       ? { ...d, accountStatus }
+    //   //       : d
+    //   //   )
+    //   // );
 
-    } catch (error) {
-      alert(error.message);
-    }
-  };
+    // } catch (error) {
+    //   alert(error.message);
+    // }
 
   // Delete deliveryman
   const deleteDeliveryman = async (id) => {
@@ -232,9 +228,9 @@ const ManageDeliverymen = () => {
         throw new Error("Failed to delete deliveryman");
       }
 
-      setDeliverymen(prev =>
-        prev.filter(d => d._id !== id)
-      );
+      // setDeliverymen(prev =>
+      //   prev.filter(d => d._id !== id)
+      // );
 
     } catch (error) {
       alert(error.message);
@@ -367,7 +363,7 @@ const ManageDeliverymen = () => {
           />
         </div>
 
-        {loading ? (
+        {isLoading ? (
           <p className="py-10 text-center text-gray-500">
             Loading deliverymen...
           </p>
@@ -390,7 +386,7 @@ const ManageDeliverymen = () => {
 
               <tbody>
 
-                {filtered.map(d => (
+                {deliverymen.map(d => (
 
                   <tr key={d._id} className="border-b hover:bg-slate-50">
 
@@ -433,11 +429,11 @@ const ManageDeliverymen = () => {
                     {/* Account Status */}
                     <td className="p-4">
                       <span className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                        d.accountStatus === "active"
+                        d.status === "active"
                           ? "bg-green-100 text-green-700"
                           : "bg-red-100 text-red-700"
                       }`}>
-                        {d.accountStatus || "active"}
+                        {d.status || "active"}
                       </span>
                     </td>
 
@@ -466,7 +462,7 @@ const ManageDeliverymen = () => {
 
                         <button
                           onClick={() =>
-                            changeAccountStatus(
+                            handleChangeAccountStatus(
                               d._id,
                               d.accountStatus === "blocked"
                                 ? "active"

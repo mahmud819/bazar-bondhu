@@ -13,8 +13,8 @@ const ManageOrders = () => {
   if (isError) {
     return <p>Error: {error.message}</p>;
   }
-  setOrders(allOrders);
-  console.log('from order',orders);
+  // setOrders(allOrders);
+  console.log('from mange order',allOrders);
   // const [orders, setOrders] = useState([
   //   {
   //     id: "BB1001",
@@ -92,15 +92,15 @@ const ManageOrders = () => {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {[
-          { title: "Total Orders", value: orders.length, icon: ShoppingBag },
+          { title: "Total Orders", value: allOrders.length, icon: ShoppingBag },
           {
             title: "Pending Orders",
-            value: orders.filter((o) => o.status === "Pending").length,
+            value: allOrders?.filter((o) => o?.status === "Pending").length,
             icon: Package,
           },
           {
             title: "Delivered",
-            value: orders.filter((o) => o.status === "Delivered").length,
+            value: allOrders?.filter((o) => o?.status === "Delivered").length,
             icon: Truck,
           },
         ].map((item) => {
@@ -180,10 +180,10 @@ const ManageOrders = () => {
             </thead>
 
             <tbody>
-              {filteredOrders.map((order) => (
-                <tr key={order.id} className="border-b border-gray-100">
-                  <td className="p-4 font-semibold">{order.id}</td>
-                  <td className="p-4">{order.customer}</td>
+              {allOrders.map((order) => (
+                <tr key={order._id} className="border-b border-gray-100">
+                  <td className="p-4 font-semibold">{order?.orderId}</td>
+                  <td className="p-4">{order?.phoneNumber}</td>
                   <td className="whitespace-nowrap p-4">{order.date}</td>
                   <td className="p-4 font-semibold">৳{order.amount}</td>
                   <td className="p-4">
