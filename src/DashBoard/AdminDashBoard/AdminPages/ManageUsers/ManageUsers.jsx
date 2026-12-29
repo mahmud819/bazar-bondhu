@@ -64,7 +64,6 @@ const ManageUsers = () => {
   const {
     users = [],
     isLoading,
-    isFetching,
     isError,
     error,
     refetch,

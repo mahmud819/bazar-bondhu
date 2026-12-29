@@ -8,6 +8,7 @@ const ManageOrders = () => {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
   const [updatingId, setUpdatingId] = useState(null);
+  const [selectedOrder, setSelectedOrder] = useState(null);
 
   const axiosSecure = useAxiosSecure();
 
@@ -148,6 +149,18 @@ const ManageOrders = () => {
     );
   }
 
+  // time show function
+  const formatDateTime = (date) => {
+    return new Date(date).toLocaleString("en-BD", {
+      timeZone: "Asia/Dhaka",
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    });
+  };
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -256,9 +269,9 @@ const ManageOrders = () => {
             <thead className="bg-slate-50 text-slate-700">
               <tr>
                 <th className="p-4">Order ID</th>
-                <th className="p-4">Customer</th>
-                <th className="p-4">Date</th>
-                <th className="p-4">Amount</th>
+                <th className="p-4">Customer Phone</th>
+                <th className="p-4">Address</th>
+                <th className="p-4">Order Details</th>
                 <th className="p-4">Status</th>
                 <th className="p-4">Deliveryman</th>
                 <th className="p-4">Update Status</th>
@@ -351,7 +364,12 @@ const ManageOrders = () => {
                   className="border-b border-gray-100 hover:bg-slate-50"
                 >
                   <td className="p-4 font-semibold">
-                    {displayValue(order?.shortOrderId || order?.orderId)}
+                    <div className="flex flex-col py-2">
+                      <div>
+                        {displayValue(order?.shortOrderId || order?.orderId)}
+                      </div>
+                      {displayValue(order?.orderId || order?.orderId)}
+                    </div>
                   </td>
 
                   <td className="p-4">
@@ -363,11 +381,17 @@ const ManageOrders = () => {
                   </td>
 
                   <td className="whitespace-nowrap p-4">
-                    {displayValue(order?.date)}
+                    {displayValue(order?.address)}
                   </td>
 
                   <td className="p-4 font-semibold">
-                    ৳{displayValue(order?.amount, "0")}
+                    {/* ৳{displayValue(order?.amount, "0")} */}
+                    <button
+                      onClick={() => setSelectedOrder(order)}
+                      className="rounded-lg py-2 px-1 bg-blue-200 hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                    >
+                      Details
+                    </button>
                   </td>
 
                   <td className="p-4">
@@ -423,6 +447,64 @@ const ManageOrders = () => {
           Showing {filteredOrders.length} of {allOrders.length} orders
         </p>
       </div>
+      {selectedOrder && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+            <div className="mb-5 flex items-center justify-between">
+              <h2 className="text-xl font-bold text-gray-800">Order Details</h2>
+
+              <button
+                onClick={() => setSelectedOrder(null)}
+                className="text-2xl text-gray-400 hover:text-gray-700"
+              >
+                &times;
+              </button>
+            </div>
+
+            <div className="space-y-3 text-sm">
+              <p>
+                <strong>Order Id:</strong> {selectedOrder?.orderId}
+              </p>
+              <p>
+                <strong>Short Order Id:</strong> {selectedOrder?.shortOrderId}
+              </p>
+              <p><strong>Order Time: {formatDateTime(selectedOrder?.createdAt)}</strong></p>
+              <p>
+                <strong>Delivery Time:</strong> {selectedOrder?.deliveryTime}
+              </p>
+              <p>
+                <strong>Phone:</strong> {selectedOrder?.phoneNumber}
+              </p>
+              <p>
+                <strong>Address:</strong> {selectedOrder?.address}
+              </p>
+              <p>
+                <strong>Notes:</strong> {selectedOrder?.notes}
+              </p>
+              <p>
+                <strong>Status:</strong> {selectedOrder?.status}
+              </p>
+              <p>
+                <strong>Delivery Fee:</strong>{" "}
+                {selectedOrder?.deliveryFee
+                  ? selectedOrder?.deliveryFee
+                  : "N/A"}
+              </p>
+              <p>
+                <strong>Items:</strong> {selectedOrder?.items}
+              </p>
+              <p><strong>Last Updated: {formatDateTime(selectedOrder?.updatedAt)}</strong></p>
+            </div>
+
+            <button
+              onClick={() => setSelectedOrder(null)}
+              className="mt-6 w-full rounded-lg bg-green-600 py-2.5 font-semibold text-white hover:bg-green-700"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
