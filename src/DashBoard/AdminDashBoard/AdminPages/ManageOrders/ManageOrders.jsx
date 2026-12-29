@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Search, Truck, Package, ShoppingBag } from "lucide-react";
 import useAllOrders from "../../../../Hooks/CustomHooks/UseOrder/useAllOrders";
 import useAxiosSecure from "../../../../Hooks/CustomHooks/UseAxiosSecure/useAxiosSecure";
+import useDeliveryman from "../../../../Hooks/CustomHooks/UseDeliveryman/useDeliveryman";
 // import useAxiosSecure from "../../../../Hooks/UseAxiosSecure/useAxiosSecure";
 
 const ManageOrders = () => {
@@ -20,6 +21,8 @@ const ManageOrders = () => {
     isFetching,
     allOrders = [],
   } = useAllOrders();
+
+  const { deliverymen = [] } = useDeliveryman();
 
   console.log("allorders", allOrders);
   // const orders = Array.isArray(allOrders) ? allOrders : [];
@@ -108,34 +111,46 @@ const ManageOrders = () => {
   };
 
   // Update order status in MongoDB
-  const updateStatus = async (id, status) => {
+  const handleAssignedDeliveryman = async (orderId, deliverymanId) => {
     try {
-      setUpdatingId(id);
+      setUpdatingId(orderId);
 
-      const response = await axiosSecure.patch(`/commonOrders/status/${id}`, {
-        status,
-      });
+      const selectedDeliveryman = deliverymen.find(
+        (man) => man._id === deliverymanId,
+      );
 
-      if (response.data.modifiedCount > 0) {
-        await refetch();
-      } else {
-        console.log("Order status was not changed.");
+      if (!selectedDeliveryman) {
+        alert("Please select an active deliveryman.");
+        return;
       }
-    } catch (err) {
-      console.error("Failed to update order status:", err);
-      alert(err.response?.data?.message || "Failed to update order status.");
+
+      const deliverymanInfo = {
+        deliverymanId: selectedDeliveryman._id,
+        name: selectedDeliveryman.name,
+        phone: selectedDeliveryman.phone,
+        status: selectedDeliveryman.status,
+      };
+
+      const response = await axiosSecure.patch(
+        `/commonOrders/assign-deliveryman/${orderId}`,
+        deliverymanInfo,
+      );
+
+      if (response.data.modifiedCount > 0 || response.data.matchedCount > 0) {
+        await refetch();
+        alert("Deliveryman assigned successfully!");
+      }
+    } catch (error) {
+      console.error("Deliveryman assignment error:", error);
+      alert("Failed to assign deliveryman.");
     } finally {
       setUpdatingId(null);
     }
   };
 
-  // const statusStyle = {
-  //   Pending: "bg-orange-100 text-orange-700",
-  //   Processing: "bg-blue-100 text-blue-700",
-  //   "On the Way": "bg-purple-100 text-purple-700",
-  //   Delivered: "bg-green-100 text-green-700",
-  //   Cancelled: "bg-red-100 text-red-700",
-  // };
+  const activeDeliverymen = deliverymen.filter(
+    (man) => man.status?.toLowerCase() === "active",
+  );
 
   if (isLoading) {
     return <p className="p-5">Loading orders...</p>;
@@ -274,7 +289,7 @@ const ManageOrders = () => {
                 <th className="p-4">Order Details</th>
                 <th className="p-4">Status</th>
                 <th className="p-4">Deliveryman</th>
-                <th className="p-4">Update Status</th>
+                <th className="p-4">Assign Deliveryman</th>
               </tr>
             </thead>
 
@@ -323,7 +338,7 @@ const ManageOrders = () => {
                     <select
                       value={order?.status || "Pending"}
                       disabled={updatingId === order._id}
-                      onChange={(e) => updateStatus(order._id, e.target.value)}
+                      onChange={(e) => handleAssignedDeliveryman(order._id, e.target.value)}
                       className="rounded-lg border px-2 py-2 text-xs outline-none disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {[
@@ -405,29 +420,58 @@ const ManageOrders = () => {
                     </span>
                   </td>
 
-                  <td className="p-4">
+                  {/* <td className="p-4">
                     {displayValue(order?.deliveryman, "Not Assigned")}
+                  </td> */}
+                  <td className="p-4">
+                    <div className="flex flex-col">
+                      <span className="font-medium text-gray-800">
+                        {order?.deliveryman?.name || "Not Assigned"}
+                      </span>
+
+                      {order?.deliveryman?.phone && (
+                        <span className="text-sm text-green-800">
+                          {order.deliveryman.phone}
+                        </span>
+                      )}
+                    </div>
                   </td>
 
-                  <td className="p-4">
+                  {/* <td className="p-4">
                     <select
                       value={order?.status || "Pending"}
                       disabled={updatingId === order._id}
-                      onChange={(e) => updateStatus(order._id, e.target.value)}
+                      onChange={(e) => handleAssignedDeliveryman(order._id, e.target.value)}
                       className="rounded-lg border px-2 py-2 text-xs"
                     >
-                      {[
-                        "Pending",
-                        "Processing",
-                        "On the Way",
-                        "Delivered",
-                        "Cancelled",
-                      ].map((status) => (
+                      {deliverymen.map((status) => (
                         <option key={status} value={status}>
                           {status}
                         </option>
                       ))}
                     </select>
+                  </td> */}
+                  <td className="p-4">
+                    <select
+                      value={order?.deliverymanId || ""}
+                      disabled={updatingId === order._id}
+                      onChange={(e) =>
+                        handleAssignedDeliveryman(order._id, e.target.value)
+                      }
+                      className="rounded-lg border border-orange-300 px-3 py-2 text-xs outline-none focus:border-blue-500"
+                    >
+                      <option value="">Assign Deliveryman</option>
+
+                      {activeDeliverymen.map((man) => (
+                        <option key={man._id} value={man._id}>
+                          {man.name} - Active
+                        </option>
+                      ))}
+                    </select>
+
+                    {updatingId === order._id && (
+                      <p className="mt-1 text-xs text-blue-500">Assigning...</p>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -468,7 +512,11 @@ const ManageOrders = () => {
               <p>
                 <strong>Short Order Id:</strong> {selectedOrder?.shortOrderId}
               </p>
-              <p><strong>Order Time: {formatDateTime(selectedOrder?.createdAt)}</strong></p>
+              <p>
+                <strong>
+                  Order Time: {formatDateTime(selectedOrder?.createdAt)}
+                </strong>
+              </p>
               <p>
                 <strong>Delivery Time:</strong> {selectedOrder?.deliveryTime}
               </p>
@@ -493,7 +541,11 @@ const ManageOrders = () => {
               <p>
                 <strong>Items:</strong> {selectedOrder?.items}
               </p>
-              <p><strong>Last Updated: {formatDateTime(selectedOrder?.updatedAt)}</strong></p>
+              <p>
+                <strong>
+                  Last Updated: {formatDateTime(selectedOrder?.updatedAt)}
+                </strong>
+              </p>
             </div>
 
             <button
