@@ -8,13 +8,9 @@ import About from "../Pages/About Us/AboutUs.jsx";
 import SignIn from "../Pages/SignIn/SignIn.jsx";
 import SignUp from "../Pages/SignUp/SignUp.jsx";
 import MainLayout from "../Layout/MainLayout/MainLayout.jsx";
-import DashBoard from "../Layout/DashBoardLayout/DashBoard/DashBoard.jsx";
-import useAuth from "../Hooks/CustomHooks/UseAuth/useAuth.jsx";
-import RoleProtectedRoute from "./RoleProtectedRoute/RoleProtectedRoute.jsx";
 import CustomerDashBoard from "../DashBoard/CustomerDashBoard/CustomerDashBoard.jsx";
 import AdminDashBoard from "../DashBoard/AdminDashBoard/AdminDashBoard.jsx";
 import DeliveryManDashBoard from "../DashBoard/DeliveryManDashBoard/DeliveryManDashBoard.jsx";
-import useUser from "../Hooks/CustomHooks/UseUser/useUser.jsx";
 import DashboardRedirect from "../DashBoard/DashboardRedirect/DashboardRedirect.jsx";
 import CustomerProtectedRoute from "./RoleProtectedRoute/CustomerProtectedRoute/CustomerProtectedRoute.jsx";
 import AdminProtectedRoute from "./RoleProtectedRoute/AdminProtectedRoute/AdminProtectedRoute.jsx";
@@ -42,7 +38,6 @@ import ManageCustomers from "../DashBoard/AdminDashBoard/AdminPages/ManageCustom
 import Payments from "../DashBoard/AdminDashBoard/AdminPages/Payments/Payments.jsx";
 import ManageCategories from "../DashBoard/AdminDashBoard/AdminPages/ManageCategories/ManageCategories.jsx";
 import Orders from "../Pages/MyOrder/Orders.jsx";
-import FlowOrder from "../Pages/TrackOrder/FlowOrder.jsx";
 // import useUser from "../Hooks/CustomHooks/UseUser/useUser.jsx";
 // import DashBoardLayout from '../Layout/DashBoardLayout/DashBoardLayout.jsx'
 

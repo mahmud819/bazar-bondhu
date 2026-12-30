@@ -128,6 +128,7 @@ const ManageOrders = () => {
         deliverymanId: selectedDeliveryman._id,
         name: selectedDeliveryman.name,
         phone: selectedDeliveryman.phone,
+        email: selectedDeliveryman.email,
         status: selectedDeliveryman.status,
       };
 
