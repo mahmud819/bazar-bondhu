@@ -24,7 +24,7 @@ const ManageOrders = () => {
 
   const { deliverymen = [] } = useDeliveryman();
 
-  console.log("allorders", allOrders);
+  // console.log("allorders", allOrders);
   // const orders = Array.isArray(allOrders) ? allOrders : [];
 
   // Search and filter orders
@@ -544,6 +544,11 @@ const ManageOrders = () => {
               <p>
                 <strong>
                   Last Updated: {formatDateTime(selectedOrder?.updatedAt)}
+                </strong>
+              </p>
+              <p>
+                <strong>
+                  Deliveryman Assigned date: {formatDateTime(selectedOrder?.assignedAt)}
                 </strong>
               </p>
             </div>

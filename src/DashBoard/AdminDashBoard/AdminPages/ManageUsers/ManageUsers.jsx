@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Search, Eye, Ban, CheckCircle, Users, UserRound } from "lucide-react";
 import useAllUsers from "../../../../Hooks/CustomHooks/UseAllUsers/useAllUsers";
 import { axiosSecure } from "../../../../Hooks/CustomHooks/UseAxiosSecure/useAxiosSecure";
+import Loading from "../../../../SharedComponents/Loading/Loading";
 
 const initialUsers = [
   {
@@ -69,6 +70,8 @@ const ManageUsers = () => {
     refetch,
   } = useAllUsers();
 
+  console.log('users from manage users', users)
+
   // Search and filter users
   const filteredUsers = users.filter((user) => {
     const searchText = search.toLowerCase();
@@ -77,19 +80,23 @@ const ManageUsers = () => {
       (user.name || "").toLowerCase().includes(searchText) ||
       (user.email || "").toLowerCase().includes(searchText);
 
-    const statusMatch = statusFilter === "All" || user.status === statusFilter;
+    const statusMatch = statusFilter === "All" || user.status === statusFilter.toLowerCase();
 
     return searchMatch && statusMatch;
   });
 
   // Statistics
-  const activeUsers = users.filter((user) => user.status === "Active").length;
+  const activeUsers = users.filter((user) => user.status === "active").length;
 
-  const blockedUsers = users.filter((user) => user.status === "Blocked").length;
+  const blockedUsers = users.filter((user) => user.status === "blocked").length;
 
+  console.log('active users', activeUsers, 'blocked users', blockedUsers)
   // Loading
   if (isLoading) {
-    return <p>Loading users...</p>;
+    return <div>
+      <p>Loading users...</p>;
+      <Loading></Loading>
+    </div>
   }
 
   // Error
