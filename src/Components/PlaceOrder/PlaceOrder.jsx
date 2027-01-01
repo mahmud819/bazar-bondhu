@@ -15,6 +15,7 @@ import {
   Trash2,
 } from "lucide-react";
 import useAxiosPublic from "../../Hooks/CustomHooks/UseAxiosPublic/useAxiosPublic";
+import useAuth from "../../Hooks/CustomHooks/UseAuth/useAuth";
 
 // Product categories
 const categories = [
@@ -86,6 +87,7 @@ export default function PlaceOrder() {
   const [quantity, setQuantity] = useState(1);
 
   const [orderMessage, setOrderMessage] = useState("");
+  const {user} = useAuth()
 
   // Selected category
   const activeCategory = categories.find(
@@ -127,6 +129,7 @@ export default function PlaceOrder() {
     }
 
     const commonOrderData = {
+      email: user?.email || "unknown",
       address,
       phoneNumber,
       deliveryTime,
