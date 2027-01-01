@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import  { useState } from "react";
 
 import {
   Headset,
@@ -9,15 +9,28 @@ import {
   Send,
   ChevronDown,
   ChevronUp,
+  CheckCircle,
+  AlertCircle,
+  LoaderCircle,
 } from "lucide-react";
 
-const Support = () => {
+import useAxiosSecure from "../../../../Hooks/CustomHooks/UseAxiosSecure/useAxiosSecure";
+
+const Support = ({ user }) => {
+
+  const axiosSecure = useAxiosSecure();
 
   const [openFaq, setOpenFaq] = useState(0);
 
+  const [loading, setLoading] = useState(false);
+
+  const [successMessage, setSuccessMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+
+  // Automatically populate logged-in user's information
   const [formData, setFormData] = useState({
-    name: "",
-    email: "",
+    name: user?.displayName || "",
+    email: user?.email || "",
     subject: "",
     message: "",
   });
@@ -45,6 +58,7 @@ const Support = () => {
     },
   ];
 
+  // Handle input changes
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -52,20 +66,60 @@ const Support = () => {
       ...prev,
       [name]: value,
     }));
+
+    setErrorMessage("");
+    setSuccessMessage("");
   };
 
-  const handleSubmit = (e) => {
+  // Submit support request
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Connect your support request API here
-    console.log("Support Request:", formData);
+    setLoading(true);
+    setSuccessMessage("");
+    setErrorMessage("");
 
-    setFormData({
-      name: "",
-      email: "",
-      subject: "",
-      message: "",
-    });
+    try {
+
+      const supportData = {
+        ...formData,
+        email: user?.email || formData.email,
+      };
+
+      const response = await axiosSecure.post(
+        "/support-requests",
+        supportData
+      );
+
+      if (response.data.success) {
+
+        setSuccessMessage(
+          response.data.message
+        );
+
+        setFormData({
+          name: user?.displayName || "",
+          email: user?.email || "",
+          subject: "",
+          message: "",
+        });
+
+      }
+
+    } catch (error) {
+
+      console.error("Support submission error:", error);
+
+      setErrorMessage(
+        error.response?.data?.message ||
+        "Something went wrong. Please try again."
+      );
+
+    } finally {
+
+      setLoading(false);
+
+    }
   };
 
   return (
@@ -175,8 +229,11 @@ const Support = () => {
               >
 
                 <button
+                  type="button"
                   onClick={() =>
-                    setOpenFaq(openFaq === index ? -1 : index)
+                    setOpenFaq(
+                      openFaq === index ? -1 : index
+                    )
                   }
                   className="flex w-full items-center justify-between gap-3 p-4 text-left"
                 >
@@ -224,7 +281,26 @@ const Support = () => {
             Fill in the form and our team will get back to you.
           </p>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Success Message */}
+          {successMessage && (
+            <div className="mb-4 flex items-center gap-2 rounded-xl bg-green-50 p-3 text-sm text-green-700">
+              <CheckCircle size={19} />
+              {successMessage}
+            </div>
+          )}
+
+          {/* Error Message */}
+          {errorMessage && (
+            <div className="mb-4 flex items-center gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-600">
+              <AlertCircle size={19} />
+              {errorMessage}
+            </div>
+          )}
+
+          <form
+            onSubmit={handleSubmit}
+            className="space-y-4"
+          >
 
             {/* Name */}
             <div>
@@ -254,9 +330,8 @@ const Support = () => {
                 type="email"
                 name="email"
                 value={formData.email}
-                onChange={handleChange}
-                placeholder="Enter your email"
-                className="w-full rounded-xl border border-gray-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-blue-400"
+                readOnly
+                className="w-full rounded-xl border border-gray-200 bg-gray-100 px-4 py-3 text-sm outline-none"
               />
             </div>
 
@@ -273,12 +348,31 @@ const Support = () => {
                 onChange={handleChange}
                 className="w-full rounded-xl border border-gray-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-blue-400"
               >
-                <option value="">Select a subject</option>
-                <option value="Order Issue">Order Issue</option>
-                <option value="Payment Issue">Payment Issue</option>
-                <option value="Delivery Issue">Delivery Issue</option>
-                <option value="Product Issue">Product Issue</option>
-                <option value="Other">Other</option>
+
+                <option value="">
+                  Select a subject
+                </option>
+
+                <option value="Order Issue">
+                  Order Issue
+                </option>
+
+                <option value="Payment Issue">
+                  Payment Issue
+                </option>
+
+                <option value="Delivery Issue">
+                  Delivery Issue
+                </option>
+
+                <option value="Product Issue">
+                  Product Issue
+                </option>
+
+                <option value="Other">
+                  Other
+                </option>
+
               </select>
             </div>
 
@@ -290,6 +384,8 @@ const Support = () => {
 
               <textarea
                 required
+                minLength={10}
+                maxLength={3000}
                 rows="4"
                 name="message"
                 value={formData.message}
@@ -301,11 +397,23 @@ const Support = () => {
 
             {/* Submit */}
             <button
+              disabled={loading}
               type="submit"
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <Send size={18} />
-              Submit Request
+
+              {loading ? (
+                <>
+                  <LoaderCircle size={18} className="animate-spin" />
+                  Submitting...
+                </>
+              ) : (
+                <>
+                  <Send size={18} />
+                  Submit Request
+                </>
+              )}
+
             </button>
 
           </form>
@@ -319,3 +427,4 @@ const Support = () => {
 };
 
 export default Support;
+
